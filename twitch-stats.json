@@ -4,16 +4,6 @@
   "game": null,
   "history": [
     {
-      "at": "2026-11-02T01:00:29-05:00",
-      "followers": 64,
-      "is_live": false
-    },
-    {
-      "at": "2026-11-02T07:00:10-05:00",
-      "followers": 63,
-      "is_live": false
-    },
-    {
       "at": "2026-11-02T13:00:25-05:00",
       "followers": 63,
       "is_live": false
@@ -602,6 +592,16 @@
       "at": "2026-12-03T08:49:18-05:00",
       "followers": 62,
       "is_live": false
+    },
+    {
+      "at": "2026-12-03T13:00:41-05:00",
+      "followers": 62,
+      "is_live": false
+    },
+    {
+      "at": "2026-12-03T19:41:34-05:00",
+      "followers": 62,
+      "is_live": false
     }
   ],
   "is_live": false,
@@ -626,6 +626,6 @@
     }
   ],
   "title": null,
-  "updated_at": "2026-12-03T08:49:18-05:00",
+  "updated_at": "2026-12-03T19:41:34-05:00",
   "viewers": null
 }

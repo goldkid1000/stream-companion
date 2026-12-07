@@ -16,19 +16,35 @@
     return h + ':' + m + ' ' + ap;
   }
   function getLog() { return store.get('sc_log', []); }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function switchTab(panelId, el) {
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
     var tab = document.querySelector('.tab[data-tab="' + panelId + '"]');
     if (tab) tab.classList.add('active');
     var panel = $(panelId); if (panel) panel.classList.add('active');
-    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 2000); }
+    if (el) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 2000); }
   }
 
   // ---------- Analytics ----------
-  function drawBars(canvas, values, labels, color) {
+  // Size the canvas to its container (CSS pixels, scaled by devicePixelRatio)
+  // so chart labels stay readable on phones instead of an 800px canvas
+  // being squashed to ~350px.
+  function sizeCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth || 800;
+    var h = Math.round(w * 260 / 800);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.height = h + 'px';
     var ctx = canvas.getContext('2d');
-    var W = canvas.width, H = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, W: w, H: h };
+  }
+  function drawBars(canvas, values, labels, color) {
+    var sized = sizeCanvas(canvas);
+    var ctx = sized.ctx;
+    var W = sized.W, H = sized.H;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#9fb0d8'; ctx.font = '13px system-ui';
     if (!values.length) { ctx.fillText('No sessions logged yet — add one on the Stream Log tab.', 16, 40); return; }
@@ -102,6 +118,9 @@
   });
   var logForm = $('logForm');
   if (logForm) logForm.addEventListener('submit', function () { setTimeout(renderAnalytics, 50); });
+  // Re-size charts when the viewport changes (e.g. phone rotation).
+  var rsT = null;
+  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(renderAnalytics, 200); });
   renderAnalytics();
 
   // ---------- Schedule planner ----------
@@ -232,6 +251,50 @@
     store.set(CLIPS, clips); renderClips();
   });
   renderClips();
+
+  // ---------- Finished clips (clips.json) ----------
+  // The shipped clip library, rendered for real: title / stream date /
+  // duration / VOD timestamp + caption with a Copy button, plus a link to
+  // the moment in the Twitch VOD. The .mp4 files named in clips.json are
+  // NOT in this repo, so nothing here plays video. Renders exactly what
+  // clips.json contains (11 clips at v2.2.0); a quiet note if it fails.
+  function tsToSeconds(ts) {
+    var p = String(ts || '').split(':').map(function (x) { return parseInt(x, 10) || 0; });
+    if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+    if (p.length === 2) return p[0] * 60 + p[1];
+    return 0;
+  }
+  function vodLink(c) {
+    if (!c.vod_id) return '';
+    var t = tsToSeconds(String(c.stream_ts || '').split('-')[0]);
+    var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    return 'https://www.twitch.tv/videos/' + c.vod_id + '?t=' + h + 'h' + m + 'm' + s + 's';
+  }
+  function renderFinishedClips() {
+    var box = $('finishedClipList');
+    if (!box) return;
+    fetch('clips.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('no clips file');
+      return r.json();
+    }).then(function (d) {
+      var clips = (d && d.clips) || [];
+      if (!clips.length) { box.innerHTML = '<li>No finished clips in clips.json yet.</li>'; return; }
+      box.innerHTML = clips.map(function (c, i) {
+        var vod = vodLink(c);
+        return '<li><b>' + esc(c.title) + '</b><br>' +
+          '<small>' + esc(c.stream_date || '') + ' · ' + esc(c.game || '') +
+          (c.duration != null ? ' · ' + esc(c.duration) + 's' : '') +
+          (c.stream_ts ? ' · VOD ' + esc(c.stream_ts) : '') + '</small>' +
+          '<p class="title-line" id="finCap' + i + '">' + esc(c.caption || '') + '</p>' +
+          '<button data-copy="finCap' + i + '">Copy caption</button>' +
+          (vod ? ' <a href="' + esc(vod) + '" target="_blank" rel="noopener">Watch in VOD ↗</a>' : '') +
+          '</li>';
+      }).join('');
+    }).catch(function () {
+      box.innerHTML = '<li>Finished-clip library could not be loaded — clips.json is missing or unreachable.</li>';
+    });
+  }
+  renderFinishedClips();
 
   // ---------- Engagement: poll, giveaway, shoutouts ----------
   var POLL = 'sc_poll';
@@ -393,8 +456,6 @@
         switchTab(h.panel, h.el);
       });
     });
-    // Keep the hit list for clicks: rebind by storing on the box.
-    resultsBox._hits = hits;
   });
 
   // ---------- Data portability ----------

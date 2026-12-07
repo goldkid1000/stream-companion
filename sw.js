@@ -1,7 +1,7 @@
-// Stream Companion service worker — v2.1.0 (Publish studio + Twitch Sync).
+// Stream Companion service worker — v2.2.0 (finished-clip library + UI/texture refresh).
 // Cache name bumps with the app version (same rule as his other apps:
 // a stale cache name means a new version never installs).
-var CACHE = 'stream-companion-v2.1.0';
+var CACHE = 'stream-companion-v2.2.0';
 var FILES = [
   './', 'index.html', 'styles.css', 'app.js', 'features.js',
   'sync.js', 'publish.js',
@@ -21,8 +21,10 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   // twitch-stats.json changes every 6 hours — never serve it from cache,
-  // or the Dashboard would show stale follower counts.
+  // or the Dashboard would show stale follower counts. clips.json is the
+  // finished-clip library and can be re-pushed at any time — same rule.
   if (e.request.url.indexOf('twitch-stats.json') !== -1) return;
+  if (e.request.url.indexOf('clips.json') !== -1) return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
     return hit || fetch(e.request);
   }));

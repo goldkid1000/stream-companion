@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <div>
-    <h1>🎮 Stream Companion <span class="ver">v2.0.0</span></h1>
+    <h1>🎮 Stream Companion <span class="ver">v2.2.0</span></h1>
     <p class="sub">EL_BURRY2006 · Warframe + variety · Road to 100</p>
   </div>
   <nav class="links">
@@ -92,9 +92,8 @@
   <div class="card warn">
     <h3>⚠ Still to do on Twitch</h3>
     <ul>
-      <li>Delete the stale 62/70 goals widget below your player — it contradicts your real 60 followers.</li>
+      <li>Delete the stale 62/70 goals widget below your player — it contradicts your real 62 followers.</li>
       <li>Fill in the empty Schedule tab with 2–3 fixed days/times.</li>
-      <li>Add TikTok to your header Social Links (YouTube is the only one there now).</li>
       <li>Check VOD setting “Store past broadcasts” is on.</li>
     </ul>
   </div>
@@ -329,6 +328,11 @@
     <button class="btn" type="submit">Add clip</button>
   </form>
   <ul class="sessions" id="clipList"></ul>
+  <div class="card">
+    <h3>Finished clips (from clips.json)</h3>
+    <p class="note">Clips already cut from your VODs — title, stream date, duration, VOD timestamp and caption, ready to copy. The .mp4 files themselves aren't in this app, so each clip links to its moment in the Twitch VOD instead of playing video.</p>
+    <ul class="sessions" id="finishedClipList"><li>Loading finished clips…</li></ul>
+  </div>
 </section>
 
 <!-- ============ ENGAGEMENT ============ -->
@@ -374,8 +378,8 @@
   <div class="card">
     <h3>🎯 Live follower-goal progress</h3>
     <div class="gen">
-      <label>Followers at stream start <input id="goalStart" type="number" min="0" value="60"></label>
-      <label>Followers now <input id="goalNow" type="number" min="0" value="60"></label>
+      <label>Followers at stream start <input id="goalStart" type="number" min="0" value="62"></label>
+      <label>Followers now <input id="goalNow" type="number" min="0" value="62"></label>
       <label>Goal <input id="goalTarget" type="number" min="1" value="100"></label>
     </div>
     <div class="bar" style="margin-top:12px"><div class="fill gold" id="goalBar"></div></div>
@@ -407,7 +411,7 @@
     <div class="card" data-search="one TikTok clip per stream funnel"><h3>🎬 One TikTok clip per stream</h3><p>Your TikTok (@burry2006) is the funnel. Cut one clip from every stream and post it — clips bring people to Twitch, not the other way around.</p></div>
     <div class="card" data-search="narrate farm empty chat avatar move"><h3>🎙️ Narrate the farm</h3><p>Talk even to an empty chat: call out what you're farming, why, and what the build does. It also makes your avatar move — silence looks dead on stream.</p></div>
     <div class="card" data-search="raid small Warframe streamers"><h3>⚔️ Raid small Warframe streamers</h3><p>End streams by raiding a similar small Warframe streamer. They notice, their chat notices, and some follow back.</p></div>
-    <div class="card" data-search="delete stale 62/70 goals widget"><h3>🧹 Delete the stale widget</h3><p>Remove the 62/70 goals widget below your player — it contradicts your real 60 followers and confuses new viewers.</p></div>
+    <div class="card" data-search="delete stale 62/70 goals widget"><h3>🧹 Delete the stale widget</h3><p>Remove the 62/70 goals widget below your player — it contradicts your real 62 followers and confuses new viewers.</p></div>
     <div class="card" data-search="live StreamElements Goals bar in-video"><h3>📊 Live Goals bar in-video</h3><p>Put the live StreamElements Goals bar in your video (not a static number) so viewers see real progress toward 100.</p></div>
   </div>
   <h3>Raid message (copy + paste)</h3>
@@ -522,7 +526,7 @@
 </section>
 </main>
 
-<footer><p>Stream Companion v2.0.0 · EL_BURRY2006 · All data stays in this browser (localStorage). No login, no tracking. Installable as an app (PWA).</p></footer>
+<footer><p>Stream Companion v2.2.0 · EL_BURRY2006 · All data stays in this browser (localStorage). No login, no tracking. Installable as an app (PWA).</p></footer>
 
 <script src="app.js"></script>
 <script src="features.js"></script>

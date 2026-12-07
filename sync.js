@@ -30,7 +30,10 @@
     }
     var hist = $('syncHistory');
     if (hist) {
-      var points = (d.history || []).slice(-10).reverse();
+      // Sort by timestamp before slicing: the file has one UTC-mixed entry
+      // (2026-11-23T15:53:43+00:00 = 10:53 EST) that file order puts after
+      // the 01:00 entry and before 13:00. Render-side only; JSON untouched.
+      var points = (d.history || []).slice().sort(function (a, b) { return new Date(a.at) - new Date(b.at); }).slice(-10).reverse();
       hist.innerHTML = points.length ? points.map(function (p) {
         return '<li>' + esc(fmt(p.at)) + ' — ' + esc(p.followers) + ' followers' +
           (p.is_live ? ' · live' : '') + '</li>';

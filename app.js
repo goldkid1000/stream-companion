@@ -17,9 +17,9 @@
     });
   });
 
-  // ---- Affiliate tracker (followers default = verified 60; rest start at 0) ----
+  // ---- Affiliate tracker (followers default = verified 62, Dec 6 2026 sync; rest start at 0) ----
   var AFF = 'sc_affiliate';
-  var aff = store.get(AFF, { followers: 60, minutes: 0, days: 0, viewers: 0 });
+  var aff = store.get(AFF, { followers: 62, minutes: 0, days: 0, viewers: 0 });
   function showAff() {
     $('inFollowers').value = aff.followers; $('inMinutes').value = aff.minutes;
     $('inDays').value = aff.days; $('inViewers').value = aff.viewers;
@@ -136,6 +136,7 @@
 
   // ---- Stream log ----
   var LOG = 'sc_log';
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function getLog() { return store.get(LOG, []); }
   function renderLog() {
     var entries = getLog();
@@ -143,9 +144,9 @@
     var best = entries.reduce(function (m, e) { return Math.max(m, e.peak || 0); }, 0);
     $('logTotals').textContent = entries.length + ' sessions · ' + gained + ' followers gained · best peak ' + best + ' viewers';
     $('logList').innerHTML = entries.length ? entries.map(function (e, i) {
-      return '<li><button data-del="' + i + '">Delete</button><b>' + e.date + ' — ' + e.game + '</b><br>' +
-        e.title + '<br><small>Peak: ' + (e.peak || 0) + ' · Gained: ' + (e.gained || 0) +
-        (e.notes ? ' · ' + e.notes : '') + '</small></li>';
+      return '<li><button data-del="' + i + '">Delete</button><b>' + esc(e.date) + ' — ' + esc(e.game) + '</b><br>' +
+        esc(e.title) + '<br><small>Peak: ' + (e.peak || 0) + ' · Gained: ' + (e.gained || 0) +
+        (e.notes ? ' · ' + esc(e.notes) : '') + '</small></li>';
     }).join('') : '<li>No sessions logged yet. Your first entry goes here after your next stream.</li>';
   }
   $('logForm').addEventListener('submit', function (e) {
